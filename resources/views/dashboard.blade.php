@@ -33,7 +33,6 @@
     .menu-card p { font-size: 13px; color: var(--text-muted); line-height: 1.5; }
     .badge { padding: 4px 10px; border-radius: 20px; font-size: 11.5px; font-weight: 700; }
     .badge-pinjam { background: #FEF3C7; color: #92400E; }
-    .badge-menunggu { background: #E0E7FF; color: #3730A3; }
     .badge-kembali { background: #DCFCE7; color: #166534; }
     @media (max-width: 768px) {
         thead { display: none; }
@@ -51,9 +50,13 @@
         <h2>Selamat Datang, {{ auth()->user()->name }}!</h2>
         <p>
             @if(auth()->user()->canManageItems())
-                Anda masuk sebagai <strong>{{ ucfirst(auth()->user()->role) }}</strong>. Gunakan menu di sebelah kiri untuk mengelola inventaris barang dan mengonfirmasi pengembalian.
+                Anda masuk sebagai <strong>{{ ucfirst(auth()->user()->role) }}</strong>. Gunakan menu di sebelah kiri untuk mengelola inventaris barang, kategori, pengguna, dan konfirmasi pengembalian.
             @else
-                Anda masuk sebagai <strong>Siswa</strong>. Gunakan menu di sebelah kiri untuk melihat stok peralatan lab dan mengajukan peminjaman.
+                Anda masuk sebagai <strong>Siswa</strong>
+                @if(auth()->user()->kelas && auth()->user()->jurusan)
+                    (Kelas {{ auth()->user()->kelas }} - {{ auth()->user()->jurusan }})
+                @endif
+                . Gunakan menu di sebelah kiri untuk melihat stok peralatan lab dan mengajukan peminjaman.
             @endif
         </p>
     </div>
@@ -80,12 +83,22 @@
     <div class="menu-grid">
         <a href="{{ route('items.index') }}" class="menu-card">
             <h3>📦 Kelola & Lihat Daftar Barang</h3>
-            <p>{{ auth()->user()->canManageItems() ? 'Tambah barang baru, ubah stok, kategori, kondisi, dan deskripsi.' : 'Lihat ketersediaan stok dan kondisi peralatan lab komputer.' }}</p>
+            <p>{{ auth()->user()->canManageItems() ? 'Tambah barang baru dengan kode otomatis, ubah stok, kondisi, dan deskripsi.' : 'Lihat ketersediaan stok dan kondisi peralatan lab komputer.' }}</p>
         </a>
         <a href="{{ route('borrowings.index') }}" class="menu-card">
             <h3>🤝 Form & Riwayat Peminjaman</h3>
-            <p>Ajukan peminjaman peralatan lab berdasarkan Kelas (10–12) dan Jurusan, serta pantau jadwal kembali.</p>
+            <p>Ajukan peminjaman peralatan lab secara praktis serta pantau jadwal dan status pengembalian barang.</p>
         </a>
+        @if(auth()->user()->canManageItems())
+            <a href="{{ route('categories.index') }}" class="menu-card">
+                <h3>🏷️ Kategori Barang</h3>
+                <p>Tambah dan kelola kategori peralatan lab beserta format awalan kode barang otomatis.</p>
+            </a>
+            <a href="{{ route('users.index') }}" class="menu-card">
+                <h3>👥 Kelola Akun User</h3>
+                <p>Pantau daftar akun siswa, guru, dan admin serta aktifkan atau nonaktifkan akses akun siswa.</p>
+            </a>
+        @endif
     </div>
 
     <div class="container">
@@ -94,7 +107,6 @@
             <thead>
                 <tr>
                     <th>Peminjam</th>
-                    <th>Kelas / Jurusan</th>
                     <th>Barang</th>
                     <th>Tgl Pinjam → Kembali</th>
                     <th>Status</th>
@@ -103,15 +115,20 @@
             <tbody>
                 @forelse($pinjamanTerbaru as $p)
                 <tr>
-                    <td data-label="Peminjam"><strong>{{ $p->user->name }}</strong></td>
-                    <td data-label="Kelas / Jurusan">Kelas {{ $p->kelas }} - {{ $p->jurusan }}</td>
+                    <td data-label="Peminjam">
+                        <strong>{{ $p->user->name }}</strong>
+                        <small style="display:block;color:var(--text-muted);">
+                            {{ ucfirst($p->user->role) }}
+                            @if($p->user->role === 'siswa' && $p->user->kelas)
+                                • Kelas {{ $p->user->kelas }} {{ $p->user->jurusan }}
+                            @endif
+                        </small>
+                    </td>
                     <td data-label="Barang">{{ $p->item->nama_barang }} ({{ $p->jumlah }} unit)</td>
                     <td data-label="Jadwal">{{ $p->tanggal_pinjam }} s/d {{ $p->tanggal_kembali }}</td>
                     <td data-label="Status">
                         @if($p->status == 'dipinjam')
                             <span class="badge badge-pinjam">Dipinjam</span>
-                        @elseif($p->status == 'menunggu_konfirmasi')
-                            <span class="badge badge-menunggu">Menunggu Konfirmasi</span>
                         @else
                             <span class="badge badge-kembali">Dikembalikan</span>
                         @endif
@@ -119,7 +136,7 @@
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="5" style="text-align:center;padding:20px;color:var(--text-muted);">Belum ada aktivitas peminjaman.</td>
+                    <td colspan="4" style="text-align:center;padding:20px;color:var(--text-muted);">Belum ada aktivitas peminjaman.</td>
                 </tr>
                 @endforelse
             </tbody>

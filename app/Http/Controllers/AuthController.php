@@ -8,9 +8,29 @@ use Illuminate\Support\Facades\Auth;
 
 class AuthController extends Controller
 {
+    public static function daftarKelas(): array
+    {
+        return ['10', '11', '12'];
+    }
+
+    public static function daftarJurusan(): array
+    {
+        return [
+            'RPL',
+            'TKR 1', 'TKR 2', 'TKR 3',
+            'TPM 1', 'TPM 2',
+            'TPK 1', 'TPK 2',
+            'TITL',
+            'TKJ 1', 'TKJ 2',
+        ];
+    }
+
     public function showLogin()
     {
-        return view('auth.login');
+        return view('auth.login', [
+            'daftarKelas' => self::daftarKelas(),
+            'daftarJurusan' => self::daftarJurusan(),
+        ]);
     }
 
     public function login(Request $request)
@@ -21,6 +41,16 @@ class AuthController extends Controller
         ]);
 
         if (Auth::attempt($credentials)) {
+            if (!Auth::user()->is_active) {
+                Auth::logout();
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+
+                return back()->withErrors([
+                    'email' => 'Akun kamu telah dinonaktifkan oleh Admin/Guru. Hubungi petugas lab.',
+                ])->onlyInput('email');
+            }
+
             $request->session()->regenerate();
             return redirect()->intended(route('dashboard'));
         }
@@ -32,22 +62,34 @@ class AuthController extends Controller
 
     public function register(Request $request)
     {
-        $validated = $request->validate([
+        $rules = [
             'name' => 'required|string|max:100',
             'email' => 'required|email|unique:users,email',
             'role' => 'required|in:admin,guru,siswa',
             'password' => 'required|min:6|confirmed',
-        ], [
+        ];
+
+        if ($request->role === 'siswa') {
+            $rules['kelas'] = 'required|in:10,11,12';
+            $rules['jurusan'] = 'required|string|max:50';
+        }
+
+        $validated = $request->validate($rules, [
             'email.unique' => 'Email ini sudah terdaftar. Silakan langsung login.',
             'password.confirmed' => 'Konfirmasi password tidak cocok.',
             'password.min' => 'Password minimal 6 karakter.',
+            'kelas.required' => 'Siswa wajib memilih kelas.',
+            'jurusan.required' => 'Siswa wajib memilih jurusan.',
         ]);
 
         $user = User::create([
             'name' => $validated['name'],
             'email' => $validated['email'],
             'role' => $validated['role'],
-            'password' => $validated['password'], // otomatis di-hash oleh cast 'hashed' di User model
+            'kelas' => $validated['role'] === 'siswa' ? $validated['kelas'] : null,
+            'jurusan' => $validated['role'] === 'siswa' ? $validated['jurusan'] : null,
+            'is_active' => true,
+            'password' => $validated['password'],
         ]);
 
         Auth::login($user);

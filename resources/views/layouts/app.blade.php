@@ -12,7 +12,6 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            /* PALET DEEP TEAL & OFF WHITE */
             --bg-main: #EDF3EF;
             --sidebar-bg: #174C4F;
             --sidebar-text: #FFFFFF;
@@ -36,7 +35,6 @@
             --alert-text: #174C4F;
         }
         [data-theme="dark"] {
-            /* DARK MODE SELALU SELARAS DEEP TEAL */
             --bg-main: #0D1B1C;
             --sidebar-bg: #081213;
             --sidebar-text: #EDF3EF;
@@ -63,7 +61,6 @@
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; }
         body { background: var(--bg-main); color: var(--text-main); min-height: 100vh; display: flex; }
 
-        /* SIDEBAR KIRI */
         .sidebar {
             width: 260px; background: var(--sidebar-bg); color: var(--sidebar-text);
             position: fixed; top: 0; left: 0; bottom: 0;
@@ -112,7 +109,6 @@
         }
         .btn-side:hover { background: rgba(255,255,255,0.16); }
 
-        /* MAIN CONTENT KANAN */
         .main-area {
             margin-left: 260px; flex: 1; padding: 28px 32px; max-width: calc(100% - 260px);
         }
@@ -130,7 +126,6 @@
         }
         .overlay.show { display: block; }
 
-        /* KOMPONEN UMUM */
         .container {
             background: var(--container-bg); border: 1px solid var(--container-border);
             border-radius: 18px; padding: 24px; margin-bottom: 20px;
@@ -160,7 +155,6 @@
 <body>
     <div class="overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
 
-    <!-- SIDEBAR KIRI -->
     <aside class="sidebar" id="sidebar">
         <div>
             <div class="sidebar-header">
@@ -176,9 +170,19 @@
                 <a href="{{ route('items.index') }}" class="nav-link {{ request()->routeIs('items.*') ? 'active' : '' }}">
                     <span>📦</span> Daftar Barang
                 </a>
+                @if(auth()->user()->canManageItems())
+                    <a href="{{ route('categories.index') }}" class="nav-link {{ request()->routeIs('categories.*') ? 'active' : '' }}">
+                        <span>🏷️</span> Kategori Barang
+                    </a>
+                @endif
                 <a href="{{ route('borrowings.index') }}" class="nav-link {{ request()->routeIs('borrowings.*') ? 'active' : '' }}">
                     <span>🤝</span> Peminjaman
                 </a>
+                @if(auth()->user()->canManageItems())
+                    <a href="{{ route('users.index') }}" class="nav-link {{ request()->routeIs('users.*') ? 'active' : '' }}">
+                        <span>👥</span> Kelola User
+                    </a>
+                @endif
             </nav>
         </div>
 
@@ -197,7 +201,6 @@
         </div>
     </aside>
 
-    <!-- KONTEN KANAN -->
     <main class="main-area">
         <div class="mobile-topbar">
             <strong style="color:var(--title-color);">Inventaris Lab</strong>

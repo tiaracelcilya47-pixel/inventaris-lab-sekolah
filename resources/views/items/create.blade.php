@@ -11,7 +11,6 @@
         border-radius: 18px;
         border: 1px solid var(--container-border);
     }
-
     .header {
         display: flex;
         justify-content: space-between;
@@ -19,14 +18,12 @@
         margin-bottom: 24px;
         gap: 10px;
     }
-
     .header h2 {
         font-size: 22px;
         font-weight: 700;
         color: var(--title-color);
         margin-bottom: 0;
     }
-
     .btn-back {
         background-color: var(--alert-bg);
         color: var(--alert-text);
@@ -38,9 +35,7 @@
         border-radius: 10px;
         white-space: nowrap;
     }
-
     .form-group { margin-bottom: 16px; }
-
     label {
         display: block;
         font-weight: 600;
@@ -48,7 +43,6 @@
         margin-bottom: 6px;
         color: var(--title-color);
     }
-
     input, select, textarea {
         width: 100%;
         padding: 12px 14px;
@@ -59,13 +53,8 @@
         font-size: 15px;
         outline: none;
     }
-
-    input:focus, select:focus, textarea:focus {
-        border-color: var(--btn-primary);
-    }
-
+    input:focus, select:focus, textarea:focus { border-color: var(--btn-primary); }
     textarea { resize: vertical; min-height: 85px; }
-
     .error {
         color: #DC2626;
         font-size: 12px;
@@ -73,7 +62,6 @@
         display: block;
         font-weight: 600;
     }
-
     .btn-submit {
         width: 100%;
         background-color: var(--btn-primary);
@@ -86,9 +74,7 @@
         cursor: pointer;
         margin-top: 10px;
     }
-
     .btn-submit:hover { opacity: 0.92; }
-
     @media (max-width: 768px) {
         .form-card { padding: 20px 16px; border-radius: 16px; }
         .header h2 { font-size: 18px; }
@@ -107,10 +93,10 @@
 
         <form action="{{ route('items.store') }}" method="POST">
             @csrf
-            
+
             <div class="form-group">
                 <label>Kategori</label>
-                <select name="category_id">
+                <select name="category_id" id="categorySelect" onchange="updateAutoCode()" required>
                     <option value="">-- Pilih Kategori --</option>
                     @foreach($categories as $cat)
                         <option value="{{ $cat->id }}" {{ old('category_id') == $cat->id ? 'selected' : '' }}>
@@ -122,20 +108,19 @@
             </div>
 
             <div class="form-group">
-                <label>Kode Barang</label>
-                <input type="text" name="kode_barang" placeholder="Contoh: BRG-001" value="{{ old('kode_barang') }}">
-                @error('kode_barang') <span class="error">{{ $message }}</span> @enderror
+                <label>Kode Barang (Otomatis)</label>
+                <input type="text" id="kodeBarangPreview" value="Pilih kategori terlebih dahulu..." readonly style="opacity: 0.8; cursor: not-allowed; font-weight: 700;">
             </div>
 
             <div class="form-group">
                 <label>Nama Barang</label>
-                <input type="text" name="nama_barang" placeholder="Contoh: Router Mikrotik RB941" value="{{ old('nama_barang') }}">
+                <input type="text" name="nama_barang" placeholder="Contoh: Router Mikrotik RB941" value="{{ old('nama_barang') }}" required>
                 @error('nama_barang') <span class="error">{{ $message }}</span> @enderror
             </div>
 
             <div class="form-group">
                 <label>Stok</label>
-                <input type="number" name="stok" value="{{ old('stok', 1) }}">
+                <input type="number" name="stok" value="{{ old('stok', 1) }}" min="0" required>
                 @error('stok') <span class="error">{{ $message }}</span> @enderror
             </div>
 
@@ -158,3 +143,15 @@
         </form>
     </div>
 @endsection
+
+@push('scripts')
+<script>
+    const nextCodes = @json($nextCodes);
+    function updateAutoCode() {
+        const catId = document.getElementById('categorySelect').value;
+        const preview = document.getElementById('kodeBarangPreview');
+        preview.value = nextCodes[catId] ? nextCodes[catId] : 'Pilih kategori terlebih dahulu...';
+    }
+    updateAutoCode();
+</script>
+@endpush

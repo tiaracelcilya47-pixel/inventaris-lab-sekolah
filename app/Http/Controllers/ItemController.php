@@ -25,7 +25,14 @@ class ItemController extends Controller
     {
         $this->authorizeEditor();
         $categories = Category::all();
-        return view('items.create', compact('categories'));
+
+        // Siapkan preview kode otomatis per kategori untuk JS di form
+        $nextCodes = [];
+        foreach ($categories as $cat) {
+            $nextCodes[$cat->id] = $cat->generateNextItemCode();
+        }
+
+        return view('items.create', compact('categories', 'nextCodes'));
     }
 
     public function store(Request $request)
@@ -33,16 +40,18 @@ class ItemController extends Controller
         $this->authorizeEditor();
         $validated = $request->validate([
             'category_id' => 'required|exists:categories,id',
-            'kode_barang' => 'required|unique:items,kode_barang|max:20',
             'nama_barang' => 'required|string|max:100',
             'stok'        => 'required|integer|min:0',
             'kondisi'     => 'required|in:baik,rusak ringan,rusak berat',
             'deskripsi'   => 'nullable|string',
         ]);
 
+        $category = Category::findOrFail($validated['category_id']);
+        $validated['kode_barang'] = $category->generateNextItemCode();
+
         Item::create($validated);
 
-        return redirect()->route('items.index')->with('success', 'Data barang berhasil ditambahkan.');
+        return redirect()->route('items.index')->with('success', "Barang berhasil ditambahkan dengan kode {$validated['kode_barang']}.");
     }
 
     public function edit(Item $item)

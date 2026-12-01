@@ -53,8 +53,6 @@
             background: var(--input-bg); border: 1px solid var(--border-color); color: var(--text-main);
             padding: 7px 11px; border-radius: 9px; cursor: pointer; font-size: 14px;
         }
-
-        /* TAB SWITCHER */
         .tabs {
             display: flex; background: var(--tab-bg); padding: 4px;
             border-radius: 11px; margin-bottom: 18px; gap: 4px;
@@ -67,7 +65,6 @@
         .tab-btn.active {
             background: var(--accent); color: var(--accent-text);
         }
-
         .form-group { margin-bottom: 14px; }
         label { display: block; font-size: 12.5px; font-weight: 600; color: var(--secondary); margin-bottom: 5px; }
         input, select {
@@ -76,8 +73,6 @@
             color: var(--text-main); font-size: 14.5px; outline: none;
         }
         input:focus, select:focus { border-color: var(--accent); }
-
-        /* SHOW / HIDE PASSWORD */
         .password-wrapper { position: relative; display: flex; align-items: center; }
         .password-wrapper input { padding-right: 44px; }
         .toggle-pass {
@@ -86,7 +81,6 @@
             display: flex; align-items: center; justify-content: center;
         }
         .toggle-pass:hover { color: var(--secondary); }
-
         .btn-submit {
             width: 100%; padding: 12.5px; border: none; border-radius: 10px;
             background: var(--accent); color: var(--accent-text);
@@ -132,7 +126,6 @@
             <div class="error-box">{{ $errors->first() }}</div>
         @endif
 
-        <!-- FORM LOGIN -->
         <div id="formLogin" class="{{ old('form_type') === 'register' ? 'hidden' : '' }}">
             <form action="{{ route('login.post') }}" method="POST">
                 @csrf
@@ -145,7 +138,7 @@
                     <label>Password</label>
                     <div class="password-wrapper">
                         <input type="password" name="password" id="loginPassword" placeholder="••••••••" required>
-                        <button type="button" class="toggle-pass" onclick="togglePassword('loginPassword', this)" title="Tampilkan / Sembunyikan Password">👁️</button>
+                        <button type="button" class="toggle-pass" onclick="togglePassword('loginPassword', this)">👁️</button>
                     </div>
                 </div>
                 <button type="submit" class="btn-submit">Masuk Sekarang</button>
@@ -161,7 +154,6 @@
             </div>
         </div>
 
-        <!-- FORM REGISTER AKUN ASLI -->
         <div id="formRegister" class="{{ old('form_type') === 'register' ? '' : 'hidden' }}">
             <form action="{{ route('register.post') }}" method="POST">
                 @csrf
@@ -176,24 +168,46 @@
                 </div>
                 <div class="form-group">
                     <label>Daftar Sebagai (Role)</label>
-                    <select name="role" required>
-                        <option value="siswa" {{ old('role') === 'siswa' ? 'selected' : '' }}>Siswa (Hanya meminjam barang)</option>
+                    <select name="role" id="roleSelect" onchange="toggleSiswaFields()" required>
+                        <option value="siswa" {{ old('role', 'siswa') === 'siswa' ? 'selected' : '' }}>Siswa (Meminjam barang)</option>
                         <option value="guru" {{ old('role') === 'guru' ? 'selected' : '' }}>Guru (Kelola barang & peminjaman)</option>
                         <option value="admin" {{ old('role') === 'admin' ? 'selected' : '' }}>Admin (Akses penuh)</option>
                     </select>
                 </div>
+
+                <div id="siswaFields">
+                    <div class="form-group">
+                        <label>Kelas</label>
+                        <select name="kelas" id="kelasSelect">
+                            <option value="">-- Pilih Kelas --</option>
+                            @foreach($daftarKelas as $kls)
+                                <option value="{{ $kls }}" {{ old('kelas') == $kls ? 'selected' : '' }}>Kelas {{ $kls }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Jurusan</label>
+                        <select name="jurusan" id="jurusanSelect">
+                            <option value="">-- Pilih Jurusan --</option>
+                            @foreach($daftarJurusan as $jur)
+                                <option value="{{ $jur }}" {{ old('jurusan') == $jur ? 'selected' : '' }}>{{ $jur }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                </div>
+
                 <div class="form-group">
                     <label>Password (Minimal 6 karakter)</label>
                     <div class="password-wrapper">
                         <input type="password" name="password" id="regPassword" placeholder="Buat password" required>
-                        <button type="button" class="toggle-pass" onclick="togglePassword('regPassword', this)" title="Tampilkan / Sembunyikan Password">👁️</button>
+                        <button type="button" class="toggle-pass" onclick="togglePassword('regPassword', this)">👁️</button>
                     </div>
                 </div>
                 <div class="form-group">
                     <label>Konfirmasi Password</label>
                     <div class="password-wrapper">
                         <input type="password" name="password_confirmation" id="regPasswordConfirm" placeholder="Ulangi password" required>
-                        <button type="button" class="toggle-pass" onclick="togglePassword('regPasswordConfirm', this)" title="Tampilkan / Sembunyikan Password">👁️</button>
+                        <button type="button" class="toggle-pass" onclick="togglePassword('regPasswordConfirm', this)">👁️</button>
                     </div>
                 </div>
                 <button type="submit" class="btn-submit">Daftar & Masuk</button>
@@ -202,6 +216,24 @@
     </div>
 
     <script>
+        function toggleSiswaFields() {
+            const role = document.getElementById('roleSelect').value;
+            const siswaFields = document.getElementById('siswaFields');
+            const kelasSelect = document.getElementById('kelasSelect');
+            const jurusanSelect = document.getElementById('jurusanSelect');
+
+            if (role === 'siswa') {
+                siswaFields.classList.remove('hidden');
+                kelasSelect.setAttribute('required', 'required');
+                jurusanSelect.setAttribute('required', 'required');
+            } else {
+                siswaFields.classList.add('hidden');
+                kelasSelect.removeAttribute('required');
+                jurusanSelect.removeAttribute('required');
+            }
+        }
+        toggleSiswaFields();
+
         function togglePassword(inputId, btn) {
             const input = document.getElementById(inputId);
             if (input.type === 'password') {
