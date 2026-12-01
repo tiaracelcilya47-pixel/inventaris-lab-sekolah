@@ -11,6 +11,7 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
+        // 1. Akun Demo (Admin, Guru, Siswa)
         User::updateOrCreate(
             ['email' => 'admin@lab.test'],
             [
@@ -38,21 +39,23 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
+        // 2. Kategori Bawaan Asli
         $categories = [
-            'Jaringan & Komputer',
-            'Elektronika & Mikrokontroler',
-            'Alat Ukur & Optik',
-            'Perkakas & Aksesoris',
-            'Bahan Habis Pakai',
+            'Perangkat Jaringan',
+            'Komponen PC',
+            'Periferal & Input',
+            'Alat Ukur & Kabel',
         ];
 
         foreach ($categories as $catName) {
             Category::updateOrCreate(['name' => $catName]);
         }
 
-        $catJaringan = Category::where('name', 'Jaringan & Komputer')->first();
-        $catElektro = Category::where('name', 'Elektronika & Mikrokontroler')->first();
-        $catUkur = Category::where('name', 'Alat Ukur & Optik')->first();
+        // 3. Contoh Barang Awal
+        $catJaringan = Category::where('name', 'Perangkat Jaringan')->first();
+        $catKomponen = Category::where('name', 'Komponen PC')->first();
+        $catPeriferal = Category::where('name', 'Periferal & Input')->first();
+        $catAlatUkur = Category::where('name', 'Alat Ukur & Kabel')->first();
 
         if ($catJaringan) {
             Item::updateOrCreate(
@@ -78,28 +81,41 @@ class DatabaseSeeder extends Seeder
             );
         }
 
-        if ($catElektro) {
+        if ($catKomponen) {
             Item::updateOrCreate(
                 ['kode_barang' => 'BRG-003'],
                 [
-                    'category_id' => $catElektro->id,
-                    'nama_barang' => 'Arduino Uno R3',
-                    'stok' => 15,
+                    'category_id' => $catKomponen->id,
+                    'nama_barang' => 'RAM DDR4 8GB Kingston',
+                    'stok' => 12,
                     'kondisi' => 'baik',
-                    'deskripsi' => 'Mikrokontroler lengkap dengan kabel USB',
+                    'deskripsi' => 'Modul memori untuk praktik perakitan PC',
                 ]
             );
         }
 
-        if ($catUkur) {
+        if ($catPeriferal) {
             Item::updateOrCreate(
                 ['kode_barang' => 'BRG-004'],
                 [
-                    'category_id' => $catUkur->id,
-                    'nama_barang' => 'Multimeter Digital Sanwa',
+                    'category_id' => $catPeriferal->id,
+                    'nama_barang' => 'Keyboard & Mouse Logitech USB',
+                    'stok' => 20,
+                    'kondisi' => 'baik',
+                    'deskripsi' => 'Perangkat input standar laboratorium komputer',
+                ]
+            );
+        }
+
+        if ($catAlatUkur) {
+            Item::updateOrCreate(
+                ['kode_barang' => 'BRG-005'],
+                [
+                    'category_id' => $catAlatUkur->id,
+                    'nama_barang' => 'LAN Tester & Tang Crimping',
                     'stok' => 8,
                     'kondisi' => 'baik',
-                    'deskripsi' => 'Alat ukur tegangan, arus, dan hambatan',
+                    'deskripsi' => 'Alat penguji dan pembuat kabel UTP RJ45',
                 ]
             );
         }
