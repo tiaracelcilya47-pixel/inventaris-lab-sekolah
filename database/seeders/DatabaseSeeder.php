@@ -11,7 +11,6 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        // 1. Akun Demo (sesuai tombol isi otomatis di halaman login)
         User::updateOrCreate(
             ['email' => 'admin@lab.test'],
             [
@@ -39,7 +38,6 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // 2. Daftar Kategori Inventaris Lab
         $categories = [
             'Jaringan & Komputer',
             'Elektronika & Mikrokontroler',
@@ -52,32 +50,56 @@ class DatabaseSeeder extends Seeder
             Category::updateOrCreate(['name' => $catName]);
         }
 
-        // 3. Contoh Barang Awal
         $catJaringan = Category::where('name', 'Jaringan & Komputer')->first();
         $catElektro = Category::where('name', 'Elektronika & Mikrokontroler')->first();
+        $catUkur = Category::where('name', 'Alat Ukur & Optik')->first();
 
         if ($catJaringan) {
             Item::updateOrCreate(
-                ['code' => 'BRG-001'],
+                ['kode_barang' => 'BRG-001'],
                 [
                     'category_id' => $catJaringan->id,
-                    'name' => 'Router Mikrotik RB941',
-                    'stock' => 10,
-                    'condition' => 'Baik',
-                    'description' => 'Routerboard praktik jaringan dasar',
+                    'nama_barang' => 'Router Mikrotik RB941',
+                    'stok' => 10,
+                    'kondisi' => 'baik',
+                    'deskripsi' => 'Routerboard praktik jaringan dasar',
+                ]
+            );
+
+            Item::updateOrCreate(
+                ['kode_barang' => 'BRG-002'],
+                [
+                    'category_id' => $catJaringan->id,
+                    'nama_barang' => 'Switch Hub TP-Link 16 Port',
+                    'stok' => 5,
+                    'kondisi' => 'baik',
+                    'deskripsi' => 'Switch gigabit untuk praktikum LAN',
                 ]
             );
         }
 
         if ($catElektro) {
             Item::updateOrCreate(
-                ['code' => 'BRG-002'],
+                ['kode_barang' => 'BRG-003'],
                 [
                     'category_id' => $catElektro->id,
-                    'name' => 'Arduino Uno R3',
-                    'stock' => 15,
-                    'condition' => 'Baik',
-                    'description' => 'Mikrokontroler lengkap dengan kabel USB',
+                    'nama_barang' => 'Arduino Uno R3',
+                    'stok' => 15,
+                    'kondisi' => 'baik',
+                    'deskripsi' => 'Mikrokontroler lengkap dengan kabel USB',
+                ]
+            );
+        }
+
+        if ($catUkur) {
+            Item::updateOrCreate(
+                ['kode_barang' => 'BRG-004'],
+                [
+                    'category_id' => $catUkur->id,
+                    'nama_barang' => 'Multimeter Digital Sanwa',
+                    'stok' => 8,
+                    'kondisi' => 'baik',
+                    'deskripsi' => 'Alat ukur tegangan, arus, dan hambatan',
                 ]
             );
         }
