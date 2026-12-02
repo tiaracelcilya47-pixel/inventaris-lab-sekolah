@@ -91,18 +91,6 @@
             background: #FEE2E2; color: #991B1B; padding: 10px 12px;
             border-radius: 9px; font-size: 12.5px; font-weight: 600; margin-bottom: 14px;
         }
-        .demo-info {
-            margin-top: 18px; padding: 12px; border-radius: 10px;
-            background: var(--input-bg); border: 1px dashed var(--border-color);
-            font-size: 12px; color: var(--text-muted);
-        }
-        .demo-buttons { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
-        .demo-chip {
-            flex: 1; padding: 6px 8px; border-radius: 7px; border: 1px solid var(--border-color);
-            background: var(--card-bg); color: var(--text-main); font-size: 11.5px;
-            font-weight: 600; cursor: pointer; text-align: center;
-        }
-        .demo-chip:hover { border-color: var(--accent); color: var(--secondary); }
         .hidden { display: none; }
     </style>
 </head>
@@ -143,15 +131,6 @@
                 </div>
                 <button type="submit" class="btn-submit">Masuk Sekarang</button>
             </form>
-
-            <div class="demo-info">
-                <strong>Klik untuk isi otomatis Akun Demo:</strong>
-                <div class="demo-buttons">
-                    <button type="button" class="demo-chip" onclick="fillDemo('admin@lab.test')">Admin</button>
-                    <button type="button" class="demo-chip" onclick="fillDemo('guru@lab.test')">Guru</button>
-                    <button type="button" class="demo-chip" onclick="fillDemo('siswa@lab.test')">Siswa</button>
-                </div>
-            </div>
         </div>
 
         <div id="formRegister" class="{{ old('form_type') === 'register' ? '' : 'hidden' }}">
@@ -262,11 +241,6 @@
                 tabReg.classList.remove('active');
                 tabLogin.classList.add('active');
             }
-        }
-
-        function fillDemo(email) {
-            document.getElementById('loginEmail').value = email;
-            document.getElementById('loginPassword').value = 'password';
         }
 
         function syncThemeUI() {
