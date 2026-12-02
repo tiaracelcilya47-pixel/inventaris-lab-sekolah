@@ -8,6 +8,14 @@
         background: var(--container-bg); border: 1px solid var(--container-border);
         border-radius: 18px; padding: 24px; margin-bottom: 20px;
     }
+    .welcome-banner.admin-banner {
+        border-left: 5px solid var(--btn-primary);
+    }
+    .admin-pill {
+        display: inline-block; background: var(--alert-bg); color: var(--alert-text);
+        font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 20px;
+        margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.5px;
+    }
     .welcome-banner h2 { margin-bottom: 6px; font-size: 22px; }
     .welcome-banner p { font-size: 13.5px; color: var(--text-muted); line-height: 1.5; }
     .stats-grid {
@@ -46,11 +54,16 @@
 @endpush
 
 @section('content')
-    <div class="welcome-banner">
+    <div class="welcome-banner {{ auth()->user()->isAdmin() ? 'admin-banner' : '' }}">
+        @if(auth()->user()->isAdmin())
+            <span class="admin-pill">🛡️ Mode Administrator</span>
+        @endif
         <h2>Selamat Datang, {{ auth()->user()->name }}!</h2>
         <p>
-            @if(auth()->user()->canManageItems())
-                Anda masuk sebagai <strong>{{ ucfirst(auth()->user()->role) }}</strong>. Gunakan menu di sebelah kiri untuk mengelola inventaris barang, kategori, pengguna, dan konfirmasi pengembalian.
+            @if(auth()->user()->isAdmin())
+                Anda memiliki akses penuh sebagai <strong>Administrator</strong> untuk mengelola inventaris barang, kategori, akun pengguna, dan konfirmasi pengembalian.
+            @elseif(auth()->user()->role === 'guru')
+                Anda masuk sebagai <strong>Guru</strong>. Gunakan menu di sebelah kiri untuk mengelola stok barang lab dan mengonfirmasi pengembalian peminjaman.
             @else
                 Anda masuk sebagai <strong>Siswa</strong>
                 @if(auth()->user()->kelas && auth()->user()->jurusan)
@@ -89,14 +102,14 @@
             <h3>🤝 Form & Riwayat Peminjaman</h3>
             <p>Ajukan peminjaman peralatan lab secara praktis serta pantau jadwal dan status pengembalian barang.</p>
         </a>
-        @if(auth()->user()->canManageItems())
+        @if(auth()->user()->isAdmin())
             <a href="{{ route('categories.index') }}" class="menu-card">
                 <h3>🏷️ Kategori Barang</h3>
                 <p>Tambah dan kelola kategori peralatan lab beserta format awalan kode barang otomatis.</p>
             </a>
             <a href="{{ route('users.index') }}" class="menu-card">
                 <h3>👥 Kelola Akun User</h3>
-                <p>Pantau daftar akun siswa, guru, dan admin serta aktifkan atau nonaktifkan akses akun siswa.</p>
+                <p>Pantau daftar akun siswa, guru, dan admin serta aktifkan atau nonaktifkan akses akun.</p>
             </a>
         @endif
     </div>

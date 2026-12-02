@@ -7,23 +7,23 @@ use Illuminate\Http\Request;
 
 class CategoryController extends Controller
 {
-    private function authorizeEditor()
+    private function authorizeAdmin()
     {
-        if (!auth()->user()->canManageItems()) {
-            abort(403, 'Hanya Admin dan Guru yang dapat mengelola kategori.');
+        if (!auth()->user()->isAdmin()) {
+            abort(403, 'Akses ditolak. Hanya Admin yang dapat mengelola kategori barang.');
         }
     }
 
     public function index()
     {
-        $this->authorizeEditor();
+        $this->authorizeAdmin();
         $categories = Category::withCount('items')->latest()->get();
         return view('categories.index', compact('categories'));
     }
 
     public function store(Request $request)
     {
-        $this->authorizeEditor();
+        $this->authorizeAdmin();
         $validated = $request->validate([
             'name' => 'required|string|max:100|unique:categories,name',
         ], [
@@ -37,7 +37,7 @@ class CategoryController extends Controller
 
     public function destroy(Category $category)
     {
-        $this->authorizeEditor();
+        $this->authorizeAdmin();
         if ($category->items()->count() > 0) {
             return back()->withErrors(['category' => 'Kategori tidak bisa dihapus karena masih digunakan oleh data barang.']);
         }
