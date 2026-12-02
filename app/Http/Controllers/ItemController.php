@@ -15,6 +15,17 @@ class ItemController extends Controller
         }
     }
 
+    private function tentukanKondisiUtama(int $baik, int $rusakRingan, int $rusakBerat): string
+    {
+        if ($baik > 0 && $rusakRingan === 0 && $rusakBerat === 0) {
+            return 'baik';
+        }
+        if ($baik === 0 && $rusakRingan === 0 && $rusakBerat > 0) {
+            return 'rusak berat';
+        }
+        return 'rusak ringan';
+    }
+
     public function index()
     {
         $items = Item::with('category')->latest()->get();
@@ -26,7 +37,6 @@ class ItemController extends Controller
         $this->authorizeEditor();
         $categories = Category::all();
 
-        // Siapkan preview kode otomatis per kategori untuk JS di form
         $nextCodes = [];
         foreach ($categories as $cat) {
             $nextCodes[$cat->id] = $cat->generateNextItemCode();
@@ -39,15 +49,30 @@ class ItemController extends Controller
     {
         $this->authorizeEditor();
         $validated = $request->validate([
-            'category_id' => 'required|exists:categories,id',
-            'nama_barang' => 'required|string|max:100',
-            'stok'        => 'required|integer|min:0',
-            'kondisi'     => 'required|in:baik,rusak ringan,rusak berat',
-            'deskripsi'   => 'nullable|string',
+            'category_id'       => 'required|exists:categories,id',
+            'nama_barang'       => 'required|string|max:100',
+            'stok_baik'         => 'required|integer|min:0',
+            'stok_rusak_ringan' => 'required|integer|min:0',
+            'stok_rusak_berat'  => 'required|integer|min:0',
+            'deskripsi'         => 'nullable|string',
         ]);
+
+        $totalStok = $validated['stok_baik'] + $validated['stok_rusak_ringan'] + $validated['stok_rusak_berat'];
+
+        if ($totalStok < 1) {
+            return back()->withErrors([
+                'stok_baik' => 'Total jumlah barang (Baik + Rusak Ringan + Rusak Berat) minimal harus 1 unit.'
+            ])->withInput();
+        }
 
         $category = Category::findOrFail($validated['category_id']);
         $validated['kode_barang'] = $category->generateNextItemCode();
+        $validated['stok']        = $totalStok;
+        $validated['kondisi']     = $this->tentukanKondisiUtama(
+            $validated['stok_baik'],
+            $validated['stok_rusak_ringan'],
+            $validated['stok_rusak_berat']
+        );
 
         Item::create($validated);
 
@@ -65,13 +90,29 @@ class ItemController extends Controller
     {
         $this->authorizeEditor();
         $validated = $request->validate([
-            'category_id' => 'required|exists:categories,id',
-            'kode_barang' => 'required|max:20|unique:items,kode_barang,' . $item->id,
-            'nama_barang' => 'required|string|max:100',
-            'stok'        => 'required|integer|min:0',
-            'kondisi'     => 'required|in:baik,rusak ringan,rusak berat',
-            'deskripsi'   => 'nullable|string',
+            'category_id'       => 'required|exists:categories,id',
+            'kode_barang'       => 'required|max:20|unique:items,kode_barang,' . $item->id,
+            'nama_barang'       => 'required|string|max:100',
+            'stok_baik'         => 'required|integer|min:0',
+            'stok_rusak_ringan' => 'required|integer|min:0',
+            'stok_rusak_berat'  => 'required|integer|min:0',
+            'deskripsi'         => 'nullable|string',
         ]);
+
+        $totalStok = $validated['stok_baik'] + $validated['stok_rusak_ringan'] + $validated['stok_rusak_berat'];
+
+        if ($totalStok < 1) {
+            return back()->withErrors([
+                'stok_baik' => 'Total jumlah barang (Baik + Rusak Ringan + Rusak Berat) minimal harus 1 unit.'
+            ])->withInput();
+        }
+
+        $validated['stok']    = $totalStok;
+        $validated['kondisi'] = $this->tentukanKondisiUtama(
+            $validated['stok_baik'],
+            $validated['stok_rusak_ringan'],
+            $validated['stok_rusak_berat']
+        );
 
         $item->update($validated);
 

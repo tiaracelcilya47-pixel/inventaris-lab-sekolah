@@ -55,6 +55,24 @@
     }
     input:focus, select:focus, textarea:focus { border-color: var(--btn-primary); }
     textarea { resize: vertical; min-height: 85px; }
+    .stock-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+    }
+    .stock-box {
+        background-color: var(--card-soft);
+        border: 1px solid var(--container-border);
+        padding: 12px;
+        border-radius: 12px;
+    }
+    .stock-box label { font-size: 12px; margin-bottom: 6px; }
+    .total-info {
+        margin-top: 8px;
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--title-color);
+    }
     .error {
         color: #DC2626;
         font-size: 12px;
@@ -79,6 +97,7 @@
         .form-card { padding: 20px 16px; border-radius: 16px; }
         .header h2 { font-size: 18px; }
         .btn-back { padding: 8px 11px; font-size: 12.5px; }
+        .stock-grid { grid-template-columns: 1fr; }
         input, select, textarea { font-size: 16px; padding: 11px 13px; }
     }
 </style>
@@ -119,19 +138,23 @@
             </div>
 
             <div class="form-group">
-                <label>Stok</label>
-                <input type="number" name="stok" value="{{ old('stok', 1) }}" min="0" required>
-                @error('stok') <span class="error">{{ $message }}</span> @enderror
-            </div>
-
-            <div class="form-group">
-                <label>Kondisi</label>
-                <select name="kondisi">
-                    <option value="baik" {{ old('kondisi') == 'baik' ? 'selected' : '' }}>Baik</option>
-                    <option value="rusak ringan" {{ old('kondisi') == 'rusak ringan' ? 'selected' : '' }}>Rusak Ringan</option>
-                    <option value="rusak berat" {{ old('kondisi') == 'rusak berat' ? 'selected' : '' }}>Rusak Berat</option>
-                </select>
-                @error('kondisi') <span class="error">{{ $message }}</span> @enderror
+                <label>Rincian Jumlah Stok Berdasarkan Kondisi</label>
+                <div class="stock-grid">
+                    <div class="stock-box">
+                        <label style="color:#166534;">🟢 Baik (Siap Pinjam)</label>
+                        <input type="number" name="stok_baik" id="stokBaik" value="{{ old('stok_baik', 1) }}" min="0" oninput="hitungTotalStok()" required>
+                    </div>
+                    <div class="stock-box">
+                        <label style="color:#92400E;">🟡 Rusak Ringan</label>
+                        <input type="number" name="stok_rusak_ringan" id="stokRingan" value="{{ old('stok_rusak_ringan', 0) }}" min="0" oninput="hitungTotalStok()" required>
+                    </div>
+                    <div class="stock-box">
+                        <label style="color:#991B1B;">🔴 Rusak Berat</label>
+                        <input type="number" name="stok_rusak_berat" id="stokBerat" value="{{ old('stok_rusak_berat', 0) }}" min="0" oninput="hitungTotalStok()" required>
+                    </div>
+                </div>
+                <div class="total-info">Total Keseluruhan Stok: <span id="totalStokText">1</span> unit</div>
+                @error('stok_baik') <span class="error">{{ $message }}</span> @enderror
             </div>
 
             <div class="form-group">
@@ -153,5 +176,13 @@
         preview.value = nextCodes[catId] ? nextCodes[catId] : 'Pilih kategori terlebih dahulu...';
     }
     updateAutoCode();
+
+    function hitungTotalStok() {
+        const baik = parseInt(document.getElementById('stokBaik').value) || 0;
+        const ringan = parseInt(document.getElementById('stokRingan').value) || 0;
+        const berat = parseInt(document.getElementById('stokBerat').value) || 0;
+        document.getElementById('totalStokText').textContent = baik + ringan + berat;
+    }
+    hitungTotalStok();
 </script>
 @endpush

@@ -55,12 +55,12 @@
             @csrf
             <div class="form-grid">
                 <div>
-                    <label>Pilih Barang (Stok Tersedia)</label>
-                    <select name="item_id" required>
+                    <label>Pilih Barang (Stok Kondisi Baik)</label>
+                    <select name="item_id" id="itemSelect" onchange="updateMaxPinjam()" required>
                         <option value="">-- Pilih Barang --</option>
                         @foreach($items as $item)
-                            <option value="{{ $item->id }}" {{ old('item_id') == $item->id ? 'selected' : '' }}>
-                                {{ $item->kode_barang }} - {{ $item->nama_barang }} (Sisa: {{ $item->stok }})
+                            <option value="{{ $item->id }}" data-max="{{ $item->stok_baik }}" {{ old('item_id') == $item->id ? 'selected' : '' }}>
+                                {{ $item->kode_barang }} - {{ $item->nama_barang }} (Siap Pinjam: {{ $item->stok_baik }} unit)
                             </option>
                         @endforeach
                     </select>
@@ -69,7 +69,7 @@
 
                 <div>
                     <label>Jumlah Pinjam</label>
-                    <input type="number" name="jumlah" value="{{ old('jumlah', 1) }}" min="1" required>
+                    <input type="number" name="jumlah" id="jumlahPinjam" value="{{ old('jumlah', 1) }}" min="1" required>
                     @error('jumlah') <span class="error">{{ $message }}</span> @enderror
                 </div>
 
@@ -164,3 +164,24 @@
         </table>
     </div>
 @endsection
+
+@push('scripts')
+<script>
+    function updateMaxPinjam() {
+        const select = document.getElementById('itemSelect');
+        const input = document.getElementById('jumlahPinjam');
+        const selectedOption = select.options[select.selectedIndex];
+        const maxStok = selectedOption ? selectedOption.getAttribute('data-max') : null;
+
+        if (maxStok) {
+            input.max = maxStok;
+            if (parseInt(input.value) > parseInt(maxStok)) {
+                input.value = maxStok;
+            }
+        } else {
+            input.removeAttribute('max');
+        }
+    }
+    updateMaxPinjam();
+</script>
+@endpush

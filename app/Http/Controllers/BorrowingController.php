@@ -16,7 +16,7 @@ class BorrowingController extends Controller
             ? Borrowing::with(['user', 'item'])->latest()->get()
             : Borrowing::with(['user', 'item'])->where('user_id', $user->id)->latest()->get();
 
-        $items = Item::where('stok', '>', 0)->where('kondisi', '!=', 'rusak berat')->get();
+        $items = Item::where('stok_baik', '>', 0)->get();
 
         return view('borrowings.index', compact('borrowings', 'items'));
     }
@@ -34,9 +34,9 @@ class BorrowingController extends Controller
         $user = Auth::user();
         $item = Item::findOrFail($request->item_id);
 
-        if ($request->jumlah > $item->stok) {
+        if ($request->jumlah > $item->stok_baik) {
             return back()->withErrors([
-                'jumlah' => "Stok tidak mencukupi (tersedia {$item->stok} unit)."
+                'jumlah' => "Stok kondisi baik untuk {$item->nama_barang} hanya tersedia {$item->stok_baik} unit (sisanya dalam kondisi rusak)."
             ])->withInput();
         }
 
@@ -52,6 +52,7 @@ class BorrowingController extends Controller
             'keperluan' => $request->keperluan,
         ]);
 
+        $item->decrement('stok_baik', $request->jumlah);
         $item->decrement('stok', $request->jumlah);
 
         return redirect()->route('borrowings.index')->with('success', 'Peminjaman berhasil dicatat!');
@@ -70,10 +71,11 @@ class BorrowingController extends Controller
                 'tanggal_dikembalikan' => now()->toDateString(),
             ]);
 
+            $borrowing->item->increment('stok_baik', $borrowing->jumlah);
             $borrowing->item->increment('stok', $borrowing->jumlah);
         }
 
-        return redirect()->route('borrowings.index')->with('success', 'Pengembalian dikonfirmasi! Stok barang telah bertambah kembali.');
+        return redirect()->route('borrowings.index')->with('success', 'Pengembalian dikonfirmasi! Stok barang kondisi baik telah bertambah kembali.');
     }
 
     public function destroy(Borrowing $borrowing)
@@ -83,6 +85,7 @@ class BorrowingController extends Controller
         }
 
         if ($borrowing->status === 'dipinjam') {
+            $borrowing->item->increment('stok_baik', $borrowing->jumlah);
             $borrowing->item->increment('stok', $borrowing->jumlah);
         }
 

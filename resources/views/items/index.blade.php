@@ -31,12 +31,18 @@
 
     tbody tr:hover td { background-color: var(--card-soft); }
 
+    .badge-group {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+    }
     .badge {
-        padding: 5px 12px;
+        padding: 4px 10px;
         border-radius: 20px;
-        font-size: 12px;
+        font-size: 11.5px;
         font-weight: 700;
         display: inline-block;
+        white-space: nowrap;
     }
     .badge-baik { background-color: #DCFCE7; color: #166534; }
     .badge-rusak-ringan { background-color: #FEF3C7; color: #92400E; }
@@ -87,16 +93,17 @@
         td.col-no { display: none; }
 
         td.col-kode {
-            order: 1; width: 50%; justify-content: flex-start;
+            order: 1; width: 40%; justify-content: flex-start;
             border-bottom: none; padding: 0 0 8px 0; font-size: 13px; color: var(--title-color);
         }
         td.col-kode::before { display: none; }
 
         td.col-kondisi {
-            order: 2; width: 50%; justify-content: flex-end;
+            order: 2; width: 60%; justify-content: flex-end;
             border-bottom: none; padding: 0 0 8px 0;
         }
         td.col-kondisi::before { display: none; }
+        .badge-group { justify-content: flex-end; }
 
         td.col-nama {
             order: 3; width: 100%; justify-content: flex-start; text-align: left;
@@ -143,8 +150,8 @@
                     <th>Kode</th>
                     <th>Nama Barang</th>
                     <th>Kategori</th>
-                    <th>Stok</th>
-                    <th>Kondisi</th>
+                    <th>Total Stok</th>
+                    <th>Rincian Kondisi</th>
                     @if(auth()->user()->canManageItems())
                         <th>Aksi</th>
                     @endif
@@ -157,15 +164,22 @@
                     <td class="col-kode" data-label="Kode"><strong>{{ $item->kode_barang }}</strong></td>
                     <td class="col-nama" data-label="Nama Barang">{{ $item->nama_barang }}</td>
                     <td class="col-kategori" data-label="Kategori">{{ $item->category->name ?? '-' }}</td>
-                    <td class="col-stok" data-label="Stok">{{ $item->stok }} unit</td>
-                    <td class="col-kondisi" data-label="Kondisi">
-                        @if($item->kondisi == 'baik')
-                            <span class="badge badge-baik">Baik</span>
-                        @elseif($item->kondisi == 'rusak ringan')
-                            <span class="badge badge-rusak-ringan">Rusak Ringan</span>
-                        @else
-                            <span class="badge badge-rusak-berat">Rusak Berat</span>
-                        @endif
+                    <td class="col-stok" data-label="Total Stok"><strong>{{ $item->stok }} unit</strong></td>
+                    <td class="col-kondisi" data-label="Rincian Kondisi">
+                        <div class="badge-group">
+                            @if($item->stok_baik > 0)
+                                <span class="badge badge-baik">{{ $item->stok_baik }} Baik</span>
+                            @endif
+                            @if($item->stok_rusak_ringan > 0)
+                                <span class="badge badge-rusak-ringan">{{ $item->stok_rusak_ringan }} Rusak Ringan</span>
+                            @endif
+                            @if($item->stok_rusak_berat > 0)
+                                <span class="badge badge-rusak-berat">{{ $item->stok_rusak_berat }} Rusak Berat</span>
+                            @endif
+                            @if($item->stok == 0)
+                                <span style="color:var(--text-muted);font-size:12px;">Stok Habis</span>
+                            @endif
+                        </div>
                     </td>
                     @if(auth()->user()->canManageItems())
                         <td class="col-aksi" data-label="Aksi">
