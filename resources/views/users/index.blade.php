@@ -16,6 +16,7 @@
                 <tr>
                     <th>Nama Lengkap</th>
                     <th>Email</th>
+                    <th>Password</th>
                     <th>Role</th>
                     <th>Info Siswa</th>
                     <th>Status Akun</th>
@@ -27,6 +28,21 @@
                 <tr>
                     <td><strong>{{ $u->name }}</strong></td>
                     <td>{{ $u->email }}</td>
+                    <td>
+                        @if($u->plain_password)
+                            <div style="display:flex;align-items:center;gap:6px;">
+                                <span id="pass-{{ $u->id }}" data-pass="{{ $u->plain_password }}" style="font-family:monospace;font-size:13px;background:var(--card-soft);padding:4px 8px;border-radius:6px;border:1px solid var(--container-border);">
+                                    ••••••••
+                                </span>
+                                <button type="button" onclick="toggleUserPass({{ $u->id }}, this)"
+                                    style="background:none;border:1px solid var(--container-border);border-radius:6px;padding:3px 7px;cursor:pointer;font-size:13px;" title="Lihat/Sembunyikan Password">
+                                    👁️
+                                </button>
+                            </div>
+                        @else
+                            <span style="color:var(--text-muted);font-size:12px;font-style:italic;">Belum terekam</span>
+                        @endif
+                    </td>
                     <td>
                         <span style="padding:4px 10px;border-radius:20px;font-size:11.5px;font-weight:700;background:var(--alert-bg);color:var(--alert-text);">
                             {{ strtoupper($u->role) }}
@@ -77,3 +93,18 @@
         </table>
     </div>
 @endsection
+
+@push('scripts')
+<script>
+    function toggleUserPass(id, btn) {
+        const span = document.getElementById('pass-' + id);
+        if (span.textContent.trim() === '••••••••') {
+            span.textContent = span.getAttribute('data-pass');
+            btn.textContent = '🙈';
+        } else {
+            span.textContent = '••••••••';
+            btn.textContent = '👁️';
+        }
+    }
+</script>
+@endpush

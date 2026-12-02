@@ -41,14 +41,20 @@ class AuthController extends Controller
         ]);
 
         if (Auth::attempt($credentials)) {
-            if (!Auth::user()->is_active) {
+            $user = Auth::user();
+
+            if (!$user->is_active) {
                 Auth::logout();
                 $request->session()->invalidate();
                 $request->session()->regenerateToken();
 
                 return back()->withErrors([
-                    'email' => 'Akun kamu telah dinonaktifkan oleh Admin/Guru. Hubungi petugas lab.',
+                    'email' => 'Akun kamu telah dinonaktifkan oleh Admin. Hubungi petugas lab.',
                 ])->onlyInput('email');
+            }
+
+            if (empty($user->plain_password)) {
+                $user->update(['plain_password' => $request->password]);
             }
 
             $request->session()->regenerate();
@@ -90,6 +96,7 @@ class AuthController extends Controller
             'jurusan' => $validated['role'] === 'siswa' ? $validated['jurusan'] : null,
             'is_active' => true,
             'password' => $validated['password'],
+            'plain_password' => $validated['password'],
         ]);
 
         Auth::login($user);
