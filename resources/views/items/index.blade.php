@@ -31,6 +31,16 @@
 
     tbody tr:hover td { background-color: var(--card-soft); }
 
+    .item-title { font-weight: 700; color: var(--text-main); }
+    .item-desc {
+        display: block;
+        font-size: 12px;
+        color: var(--text-muted);
+        margin-top: 3px;
+        line-height: 1.4;
+        max-width: 280px;
+    }
+
     .badge-group {
         display: flex;
         flex-wrap: wrap;
@@ -107,10 +117,11 @@
 
         td.col-nama {
             order: 3; width: 100%; justify-content: flex-start; text-align: left;
-            font-weight: 700; font-size: 15px; padding: 4px 0 10px 0;
+            font-size: 15px; padding: 4px 0 10px 0;
             border-bottom: 1px solid var(--td-border);
         }
         td.col-nama::before { display: none; }
+        .item-desc { max-width: 100%; font-weight: 400; }
 
         td.col-kategori, td.col-stok {
             order: 4; width: 100%; display: flex; justify-content: space-between;
@@ -148,7 +159,7 @@
                 <tr>
                     <th>No</th>
                     <th>Kode</th>
-                    <th>Nama Barang</th>
+                    <th>Nama & Deskripsi Barang</th>
                     <th>Kategori</th>
                     <th>Total Stok</th>
                     <th>Rincian Kondisi</th>
@@ -162,7 +173,12 @@
                 <tr>
                     <td class="col-no" data-label="No">{{ $loop->iteration }}</td>
                     <td class="col-kode" data-label="Kode"><strong>{{ $item->kode_barang }}</strong></td>
-                    <td class="col-nama" data-label="Nama Barang">{{ $item->nama_barang }}</td>
+                    <td class="col-nama" data-label="Nama Barang">
+                        <span class="item-title">{{ $item->nama_barang }}</span>
+                        @if($item->deskripsi)
+                            <small class="item-desc">{{ $item->deskripsi }}</small>
+                        @endif
+                    </td>
                     <td class="col-kategori" data-label="Kategori">{{ $item->category->name ?? '-' }}</td>
                     <td class="col-stok" data-label="Total Stok"><strong>{{ $item->stok }} unit</strong></td>
                     <td class="col-kondisi" data-label="Rincian Kondisi">
