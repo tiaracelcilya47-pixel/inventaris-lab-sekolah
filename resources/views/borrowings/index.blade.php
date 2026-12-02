@@ -101,6 +101,7 @@
                 <tr>
                     <th>Peminjam</th>
                     <th>Barang</th>
+                    <th>Keperluan</th>
                     <th>Tgl Pinjam</th>
                     <th>Tgl Kembali</th>
                     <th>Status</th>
@@ -122,6 +123,7 @@
                         </small>
                     </td>
                     <td data-label="Barang">{{ $b->item->nama_barang }} ({{ $b->jumlah }} unit)</td>
+                    <td data-label="Keperluan">{{ $b->keperluan ?: '-' }}</td>
                     <td data-label="Tgl Pinjam">{{ $b->tanggal_pinjam }}</td>
                     <td data-label="Tgl Kembali">{{ $b->tanggal_kembali }}</td>
                     <td data-label="Status">
@@ -157,7 +159,7 @@
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="{{ auth()->user()->canManageItems() ? 6 : 5 }}" style="text-align:center;padding:24px;color:var(--text-muted);">Belum ada data peminjaman.</td>
+                    <td colspan="{{ auth()->user()->canManageItems() ? 7 : 6 }}" style="text-align:center;padding:24px;color:var(--text-muted);">Belum ada data peminjaman.</td>
                 </tr>
                 @endforelse
             </tbody>
